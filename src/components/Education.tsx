@@ -5,19 +5,7 @@ const education = [
     date: '2024',
     details: [
       'Completed with 8.78 CGPA',
-      'Presented research paper on "Characteristics & Comparative Analysis of MongoDB" at national conference',
-      'Specialized in Machine Learning, programming concepts, networking, and software engineering fundamentals',
-      'Gained practical knowledge of Machine Learning via various projects and assignments',
-    ],
-  },
-  {
-    degree: 'Senior Secondary (PCM)',
-    institution: "St. Anselm's Sr. Sec. School",
-    date: '2020',
-    details: [
-      'Scored 75% in Physics, Chemistry & Mathematics',
-      'Completed 5+ Python programming projects demonstrating proficiency in data structures & algorithms',
-      'Practical experience in Physics and Chemistry concepts',
+      'Presented research paper on "Characteristics & Comparative Analysis of MongoDB" at a national conference',
     ],
   },
 ]

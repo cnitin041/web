@@ -9,9 +9,9 @@ export default function About() {
 
       <p className="section-subtitle">A little about me</p>
       <p className="about-text">
-        Full Stack AI Engineer focused on taking AI products from prototype to production. My work spans
-        multi-model inference, GPU performance, secure backend systems, and workflow automation—from
-        voice agents and RAG applications to cross-platform products serving thousands of users.
+        Full Stack AI Engineer with 3+ years building production agentic AI and GenAI end to end: LangGraph
+        multi-agent orchestration, tool-calling agents, RAG, voice agents, LLM evals and observability, and
+        GPU-optimized inference with vLLM and CUDA, backed by React/Next.js, Python (FastAPI, Flask), and Node.js.
       </p>
 
       <div className="stats-bar" style={{ margin: '40px auto 0' }}>
@@ -32,7 +32,7 @@ export default function About() {
           <div className="stat-number" data-target="45" data-suffix="%">
             0
           </div>
-          <div className="stat-label">Higher domain accuracy</div>
+          <div className="stat-label">Accuracy via fine-tuning</div>
         </div>
 
         <div className="stat-card">
@@ -42,7 +42,7 @@ export default function About() {
           <div className="stat-number" data-target="3" data-suffix="k+">
             0
           </div>
-          <div className="stat-label">Medical app users</div>
+          <div className="stat-label">Active app users</div>
         </div>
 
         <div className="stat-card">
@@ -52,7 +52,7 @@ export default function About() {
           <div className="stat-number" data-target="1" data-suffix="k+">
             0
           </div>
-          <div className="stat-label">Concurrent requests</div>
+          <div className="stat-label">Autonomous actions daily</div>
         </div>
       </div>
     </section>

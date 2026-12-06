@@ -1,8 +1,8 @@
 const certifications = [
+  { name: 'AI Agent Builder (Credly)', icon: 'fa-wand-magic-sparkles' },
   { name: 'Introduction to Generative AI', icon: 'fa-robot' },
   { name: 'Data Science and Machine Learning', icon: 'fa-chart-line' },
   { name: 'Python Certification (Grass)', icon: 'fa-code' },
-  { name: 'AI Agent Builder (Credly)', icon: 'fa-wand-magic-sparkles' },
 ]
 
 export default function Certifications() {

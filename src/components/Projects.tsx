@@ -1,31 +1,31 @@
 const projects = [
   {
-    title: 'Listen — AI Voice Memo',
-    icon: 'fa-microphone-lines',
-    description:
-      'Turns voice recordings into clear, structured memos using GCP Speech-to-Text and AI. An n8n orchestration layer evaluates details, timestamps, and priority to book calendar events or send targeted emails.',
-    tags: ['GCP Speech-to-Text', 'AI', 'n8n', 'Workflow Automation'],
-  },
-  {
-    title: 'Lightweight RAG Chat Service',
+    title: 'Lightweight Chat Service',
     icon: 'fa-comments',
     description:
-      'A knowledge-grounded chat service that builds a searchable knowledge base from uploaded text or web pages. Uses persistent conversation memory and scoped access keys to isolate vector stores by data source.',
-    tags: ['RAG', 'Vector Databases', 'Web Scraping', 'API Security'],
+      'Hybrid RAG chat service combining FAISS vector search with BM25, with persistent conversation memory and multi-tenant isolation through per-source scoped API keys.',
+    tags: ['Python', 'FAISS', 'BM25', 'Hybrid RAG'],
   },
   {
-    title: 'Content Manager & SEO Blog Generator',
-    icon: 'fa-newspaper',
+    title: 'Listen AI — Voice Memo',
+    icon: 'fa-microphone-lines',
     description:
-      'Automates keyword-based news research and blog drafting with Make and FastAPI. Generated articles enter an admin review queue for one-click approval before publishing.',
-    tags: ['FastAPI', 'Make', 'Content Automation', 'SEO'],
+      'Turns voice recordings into structured memos using GCP Speech-to-Text. An n8n workflow extracts priority and timestamps to create calendar events or send emails.',
+    tags: ['GCP Speech-to-Text', 'n8n', 'Workflow Automation'],
   },
   {
-    title: 'Cross-Platform Medical Application',
+    title: 'Aspira Edge',
     icon: 'fa-heart-pulse',
     description:
-      'Full-stack medical platform built with Flutter and Node.js, serving more than 3,000 active users across Android and iOS with secure authentication, role-based access, and a scalable multi-platform API.',
-    tags: ['Flutter', 'Node.js', 'JWT', 'RBAC'],
+      'FMGE exam-prep app for Android and iOS with 3,000+ active users. Features Google Sign-In, RBAC, secure content delivery, booking, push notifications, progress tracking, and subscriptions.',
+    tags: ['Flutter', 'Node.js', 'Google Sign-In', 'RBAC'],
+  },
+  {
+    title: 'Content Manager',
+    icon: 'fa-newspaper',
+    description:
+      'Scrapes keyword-based news and generates HTML articles with Make.com and FastAPI. Drafts go through admin review before publishing.',
+    tags: ['Make.com', 'FastAPI', 'Content Automation'],
   },
 ]
 

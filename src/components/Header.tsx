@@ -1,3 +1,5 @@
+import ProtectedContact from './ProtectedContact'
+
 export default function Header() {
   return (
     <section className="hero" id="hero">
@@ -11,17 +13,14 @@ export default function Header() {
             <span className="hero-cursor"></span>
           </p>
           <p className="hero-description">
-            AI/ML Engineer and Full Stack Developer building production-grade Generative AI systems,
-            GPU-optimized inference pipelines, and scalable applications used by real people.
+            Full Stack AI Engineer building agentic AI, multi-agent systems, and GenAI applications
+            from intelligent backends to polished user experiences.
           </p>
           <div className="hero-cta">
             <a href="#projects" className="btn btn-primary">Explore my quests <i className="fas fa-arrow-right" /></a>
             <a href="mailto:cnitin041@gmail.com?subject=Let%27s%20Connect" className="btn btn-secondary">Get in touch <i className="fas fa-arrow-up-right-from-square" /></a>
           </div>
-          <div className="hero-contact">
-            <a href="mailto:cnitin041@gmail.com"><i className="fas fa-envelope" /> cnitin041@gmail.com</a>
-            <a href="tel:+918905597301"><i className="fas fa-phone" /> +91 89055-97301</a>
-          </div>
+          <ProtectedContact siteKey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY} />
         </div>
         <div className="hero-art" aria-label="An illustrated fantasy landscape with a portrait of Nitin Choudhary">
           <svg className="landscape" viewBox="0 0 620 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
