@@ -1,6 +1,16 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+
+type ChatRole = 'user' | 'assistant'
+type ChatMessage = { role: ChatRole; content: string }
+
+const SUGGESTIONS = [
+  'What does Nitin do?',
+  'Show me his AI projects',
+  'What is his tech stack?',
+  'How can I contact him?',
+]
 
 function FamiliarMark() {
   return (
@@ -21,8 +31,13 @@ export default function FamiliarChat() {
   const [open, setOpen] = useState(false)
   const [showGreeting, setShowGreeting] = useState(false)
   const [reaction, setReaction] = useState(0)
+  const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [input, setInput] = useState('')
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const familiarRef = useRef<HTMLButtonElement>(null)
-  const closeRef = useRef<HTMLButtonElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const messagesRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const hero = document.getElementById('hero')
@@ -53,7 +68,7 @@ export default function FamiliarChat() {
   useEffect(() => {
     if (!open) return
     setShowGreeting(false)
-    closeRef.current?.focus()
+    const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 40)
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -61,9 +76,53 @@ export default function FamiliarChat() {
         familiarRef.current?.focus()
       }
     }
+
     window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    return () => {
+      window.clearTimeout(focusTimer)
+      window.removeEventListener('keydown', handleKeyDown)
+    }
   }, [open])
+
+  useEffect(() => {
+    const node = messagesRef.current
+    if (node) node.scrollTop = node.scrollHeight
+  }, [messages, pending, error, open])
+
+  async function ask(text: string) {
+    const question = text.trim()
+    if (!question || pending) return
+
+    const nextMessages: ChatMessage[] = [...messages, { role: 'user', content: question }]
+    setMessages(nextMessages)
+    setInput('')
+    setError(null)
+    setPending(true)
+    inputRef.current?.focus()
+
+    try {
+      const response = await fetch('/api/familiar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: nextMessages }),
+      })
+      const data = (await response.json().catch(() => null)) as { reply?: string; error?: string } | null
+      const reply = data?.reply
+      if (!response.ok || !reply) {
+        throw new Error(data?.error || 'The Familiar could not answer right now.')
+      }
+      setMessages([...nextMessages, { role: 'assistant', content: reply }])
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'The Familiar could not answer right now.')
+    } finally {
+      setPending(false)
+    }
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    void ask(input)
+  }
 
   if (!visible) return null
 
@@ -80,16 +139,72 @@ export default function FamiliarChat() {
               <span>YOUR PORTFOLIO GUIDE</span>
               <h2 id="familiar-title">Nitin&apos;s Familiar</h2>
             </div>
-            <button ref={closeRef} className="familiar-panel-close" type="button" onClick={() => setOpen(false)} aria-label="Close chat">×</button>
+            <button
+              className="familiar-panel-close"
+              type="button"
+              onClick={() => {
+                setOpen(false)
+                familiarRef.current?.focus()
+              }}
+              aria-label="Close chat"
+            >
+              ×
+            </button>
           </header>
-          <div className="familiar-coming-soon" aria-live="polite">
-            <span className="familiar-coming-soon-star" aria-hidden="true">✦</span>
-            <div>
-              <strong>Coming soon</strong>
-              <p>Well met, traveler! I&apos;m Nitin&apos;s curious little guide. My answer spell is still being prepared; once my magic is connected, I&apos;ll help you explore the journey.</p>
+          <div className="familiar-chat">
+            <div
+              className="familiar-messages"
+              ref={messagesRef}
+              role="log"
+              aria-live="polite"
+              aria-relevant="additions text"
+              aria-label="Conversation with Nitin's Familiar"
+            >
+              {messages.length === 0 && (
+                <div className="familiar-empty">
+                  <p>Well met, traveler! Ask me about Nitin&apos;s quests, skills, or how to reach him.</p>
+                  <div className="familiar-suggestions">
+                    {SUGGESTIONS.map((suggestion) => (
+                      <button key={suggestion} type="button" className="familiar-chip" onClick={() => void ask(suggestion)}>
+                        {suggestion}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {messages.map((message, index) => (
+                <div key={`${message.role}-${index}`} className={`familiar-message familiar-message--${message.role}`}>
+                  {message.content}
+                </div>
+              ))}
+              {pending && (
+                <div className="familiar-message familiar-message--assistant familiar-message--typing" role="status">
+                  <span className="familiar-dot" aria-hidden="true" />
+                  <span className="familiar-dot" aria-hidden="true" />
+                  <span className="familiar-dot" aria-hidden="true" />
+                  <span className="familiar-sr-only">Familiar is thinking</span>
+                </div>
+              )}
             </div>
+            {error && <p className="familiar-error" role="alert">{error}</p>}
+            <form className="familiar-form" onSubmit={handleSubmit}>
+              <input
+                ref={inputRef}
+                className="familiar-input"
+                value={input}
+                onChange={(event) => setInput(event.target.value)}
+                placeholder="Ask about Nitin..."
+                aria-label="Ask Nitin's Familiar a question"
+                maxLength={2000}
+                autoComplete="off"
+                enterKeyHint="send"
+              />
+              <button className="familiar-send" type="submit" disabled={pending || !input.trim()} aria-label="Send question">
+                {pending ? '...' : 'Ask'}
+              </button>
+            </form>
           </div>
-          <p className="familiar-footnote">Until then, the quests are yours to explore</p>
+          <p className="familiar-footnote">Answers are based on Nitin&apos;s resume. Verify anything important.</p>
         </section>
       )}
       <button
@@ -101,7 +216,7 @@ export default function FamiliarChat() {
           setOpen((current) => !current)
         }}
         aria-expanded={open}
-        aria-controls="familiar-panel"
+        aria-controls={open ? 'familiar-panel' : undefined}
         aria-label={open ? "Close Nitin's Familiar" : "Meet Nitin's Familiar"}
         title={open ? "Close Nitin's Familiar" : "Meet Nitin's Familiar"}
       >

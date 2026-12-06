@@ -9,7 +9,15 @@ type Action = 'phone' | 'resume'
 type VerifyResult = { ok: boolean; detail: string }
 
 function normalizedHosts() {
-  return process.env.RECAPTCHA_ALLOWED_HOSTNAMES?.split(',').map((host) => host.trim().toLowerCase()).filter(Boolean)
+  return process.env.RECAPTCHA_ALLOWED_HOSTNAMES?.split(',')
+    .map((host) => host.trim().toLowerCase().replace(/^\*\./, '').replace(/^\./, ''))
+    .filter(Boolean)
+}
+
+function hostnameAllowed(hostname: string, allowedHosts: string[] | undefined) {
+  if (!allowedHosts?.length) return true
+  if (!hostname) return true
+  return allowedHosts.some((host) => hostname === host || hostname.endsWith(`.${host}`))
 }
 
 async function verifyWithAssessment(token: string, action: Action, request: NextRequest): Promise<VerifyResult> {
@@ -48,7 +56,7 @@ async function verifyWithAssessment(token: string, action: Action, request: Next
     tokenProperties.valid === true &&
     tokenProperties.action === action &&
     score >= Number(process.env.RECAPTCHA_MIN_SCORE ?? '0.5') &&
-    (!allowedHosts?.length || allowedHosts.includes(hostname))
+    hostnameAllowed(hostname, allowedHosts)
 
   return {
     ok,
@@ -78,7 +86,7 @@ async function verifyWithSiteVerify(token: string, action: Action): Promise<Veri
     result.success === true &&
     actionMatches &&
     score >= Number(process.env.RECAPTCHA_MIN_SCORE ?? '0.5') &&
-    (!allowedHosts?.length || allowedHosts.includes(hostname))
+    hostnameAllowed(hostname, allowedHosts)
 
   return {
     ok,
@@ -113,8 +121,8 @@ export async function POST(request: NextRequest) {
       : await verifyWithSiteVerify(body.token, action)
 
     if (!result.ok) {
+      console.warn('[recaptcha] verification failed:', result.detail)
       if (process.env.NODE_ENV !== 'production') {
-        console.warn('[recaptcha] verification failed:', result.detail)
         return NextResponse.json({ error: 'Verification failed', reason: result.detail }, { status: 403, headers: noStore })
       }
       return NextResponse.json({ error: 'Verification failed' }, { status: 403, headers: noStore })

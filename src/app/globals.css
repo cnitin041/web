@@ -1812,12 +1812,36 @@ footer .footer-text { color: #9eb0aa; }
 .familiar-panel-close { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid rgba(242, 230, 207, .28); border-radius: 50%; background: transparent; color: #f7f1e4; cursor: pointer; font-size: 1.25rem; line-height: 1; }
 .familiar-panel-close:hover { background: rgba(255, 255, 255, .1); }
 
-.familiar-coming-soon { display: flex; gap: 12px; margin: 18px 16px 8px; padding: 15px; border: 1px solid #dfceb0; background: #f5efe3; color: #594a37; }
-[data-theme="dark"] .familiar-coming-soon { border-color: #74654d; background: #39413c; color: #f0dfc0; }
-.familiar-coming-soon-star { flex: 0 0 auto; color: #b4864d; font-size: 1.1rem; }
-.familiar-coming-soon strong { display: block; margin: 0 0 6px; font-family: Georgia, serif; font-size: 1rem; }
-.familiar-coming-soon p { margin: 0; color: #756b5c; font-size: .76rem; line-height: 1.6; }
-[data-theme="dark"] .familiar-coming-soon p { color: #c4bba9; }
+.familiar-chat { display: flex; flex: 1; flex-direction: column; gap: 10px; min-height: 0; padding: 14px 14px 0; }
+.familiar-messages { display: flex; flex: 1; flex-direction: column; gap: 9px; min-height: 130px; overflow-y: auto; padding: 1px 2px 4px; scrollbar-width: thin; }
+.familiar-empty { display: flex; flex-direction: column; gap: 12px; padding: 4px 2px; color: var(--text-secondary); font-size: .78rem; line-height: 1.55; }
+.familiar-suggestions { display: flex; flex-wrap: wrap; gap: 6px; }
+.familiar-chip { padding: 6px 10px; border: 1px solid #c8b38e; border-radius: 999px; background: #f5efe3; color: #4c4333; font: inherit; font-size: .68rem; line-height: 1.3; text-align: left; cursor: pointer; }
+.familiar-chip:hover { background: #efe4cf; }
+[data-theme="dark"] .familiar-chip { border-color: #74654d; background: #39413c; color: #f0dfc0; }
+[data-theme="dark"] .familiar-chip:hover { background: #43504a; }
+.familiar-chip:focus-visible, .familiar-send:focus-visible { outline: 3px solid #d8ae6f; outline-offset: 2px; }
+.familiar-message { max-width: 88%; padding: 8px 11px; border-radius: 10px; font-size: .78rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.familiar-message--assistant { align-self: flex-start; border: 1px solid #dfceb0; border-bottom-left-radius: 3px; background: #f5efe3; color: #4c4333; }
+[data-theme="dark"] .familiar-message--assistant { border-color: #74654d; background: #39413c; color: #f0dfc0; }
+.familiar-message--user { align-self: flex-end; border-bottom-right-radius: 3px; background: #304b4c; color: #f7f1e4; }
+.familiar-message--typing { display: flex; align-items: center; gap: 5px; padding: 11px 13px; }
+.familiar-dot { width: 6px; height: 6px; border-radius: 50%; background: #b4864d; animation: familiar-typing 1.1s ease-in-out infinite; }
+.familiar-dot:nth-child(2) { animation-delay: .15s; }
+.familiar-dot:nth-child(3) { animation-delay: .3s; }
+@keyframes familiar-typing { 0%, 60%, 100% { opacity: .35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+.familiar-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.familiar-error { margin: 0; padding: 8px 10px; border: 1px solid #c98a72; background: #f7e8e0; color: #7a3d2a; font-size: .72rem; line-height: 1.45; }
+[data-theme="dark"] .familiar-error { border-color: #9c6a56; background: #3d2c26; color: #f0c7b5; }
+.familiar-form { display: flex; flex: 0 0 auto; gap: 8px; padding-top: 2px; }
+.familiar-input { flex: 1; min-width: 0; padding: 9px 11px; border: 1px solid #c8b38e; border-radius: 8px; background: #fffaf0; color: #2c3e3c; font: inherit; font-size: .78rem; }
+.familiar-input::placeholder { color: #8d8270; }
+.familiar-input:focus { outline: 2px solid #d8ae6f; outline-offset: 1px; }
+[data-theme="dark"] .familiar-input { border-color: #74654d; background: #22323a; color: #f7f1e4; }
+[data-theme="dark"] .familiar-input::placeholder { color: #9aa9a6; }
+.familiar-send { flex: 0 0 auto; padding: 0 14px; border: 1px solid #c6a775; border-radius: 8px; background: #304b4c; color: #f4ecdc; font: inherit; font-size: .72rem; font-weight: 700; letter-spacing: .04em; cursor: pointer; }
+.familiar-send:hover:not(:disabled) { background: #3c5b5c; }
+.familiar-send:disabled { opacity: .5; cursor: not-allowed; }
 .familiar-footnote { flex: 0 0 auto; margin: 8px 14px 13px; color: var(--text-muted); font-size: .62rem; text-align: center; }
 
 @media (prefers-reduced-motion: reduce) {
