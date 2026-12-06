@@ -1830,3 +1830,20 @@ footer .footer-text { color: #9eb0aa; }
   .familiar-button { width: 56px; height: 56px; }
   .familiar-panel { max-height: min(480px, calc(100dvh - 160px)); }
 }
+
+/* ─── Project media & links ─── */
+.project-image--photo { display: block; background: #16242c; }
+.project-image--photo::before,
+.project-image--photo::after { display: none; }
+.project-image--photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; border-radius: 0; z-index: 0; transition: transform .5s ease; }
+.project-card:hover .project-image--photo img { transform: scale(1.045); }
+.project-image--photo .quest-number,
+.project-image--photo .quest-star { z-index: 2; text-shadow: 0 1px 6px rgba(0, 0, 0, .7); }
+.project-image--photo .quest-number { padding: 3px 7px; background: rgba(16, 26, 32, .55); border-radius: 2px; }
+.project-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 14px; }
+.project-links .project-link { align-self: auto; }
+.quest-status { display: inline-flex; align-items: center; gap: 5px; }
+.quest-status .fa-circle { font-size: .42rem; }
+.project-card:nth-child(5) .project-image { background: #74617a; }
+.project-card:nth-child(6) .project-image { background: #9a765e; }
+.project-card:nth-child(7) .project-image { background: #627d71; }

@@ -5,10 +5,93 @@ export const dynamic = 'force-dynamic'
 
 const noStore = { 'Cache-Control': 'no-store, private' }
 
-export async function POST(request: NextRequest) {
+type Action = 'phone' | 'resume'
+type VerifyResult = { ok: boolean; detail: string }
+
+function normalizedHosts() {
+  return process.env.RECAPTCHA_ALLOWED_HOSTNAMES?.split(',').map((host) => host.trim().toLowerCase()).filter(Boolean)
+}
+
+async function verifyWithAssessment(token: string, action: Action, request: NextRequest): Promise<VerifyResult> {
+  const projectId = process.env.RECAPTCHA_PROJECT_ID
+  const apiKey = process.env.RECAPTCHA_API_KEY
+  const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY
+  if (!projectId || !apiKey || !siteKey) return { ok: false, detail: 'assessment-not-configured' }
+
+  const response = await fetch(
+    `https://recaptchaenterprise.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/assessments?key=${encodeURIComponent(apiKey)}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        event: {
+          token,
+          siteKey,
+          expectedAction: action,
+          userAgent: request.headers.get('user-agent') ?? undefined,
+          userIpAddress: request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || undefined,
+        },
+      }),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(10000),
+    },
+  )
+  const result = await response.json()
+  const tokenProperties = result?.tokenProperties ?? {}
+  const riskAnalysis = result?.riskAnalysis ?? {}
+  const hostname = String(tokenProperties.hostname ?? '').toLowerCase()
+  const allowedHosts = normalizedHosts()
+  const score = Number(riskAnalysis.score ?? 0)
+
+  const ok =
+    response.ok &&
+    tokenProperties.valid === true &&
+    tokenProperties.action === action &&
+    score >= Number(process.env.RECAPTCHA_MIN_SCORE ?? '0.5') &&
+    (!allowedHosts?.length || allowedHosts.includes(hostname))
+
+  return {
+    ok,
+    detail: `status=${response.status} valid=${tokenProperties.valid} score=${riskAnalysis.score ?? 'n/a'} action=${tokenProperties.action ?? 'n/a'} hostname=${hostname || 'n/a'} invalidReason=${tokenProperties.invalidReason ?? 'none'}`,
+  }
+}
+
+async function verifyWithSiteVerify(token: string, action: Action): Promise<VerifyResult> {
   const secret = process.env.RECAPTCHA_SECRET_KEY
+  if (!secret) return { ok: false, detail: 'siteverify-not-configured' }
+
+  const response = await fetch('https://www.google.com/recaptcha/api/siteverify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ secret, response: token }),
+    cache: 'no-store',
+    signal: AbortSignal.timeout(10000),
+  })
+  const result = await response.json()
+  const hostname = String(result.hostname ?? '').toLowerCase()
+  const allowedHosts = normalizedHosts()
+  const score = typeof result.score === 'number' ? result.score : 1
+  const actionMatches = !result.action || result.action === action
+
+  const ok =
+    response.ok &&
+    result.success === true &&
+    actionMatches &&
+    score >= Number(process.env.RECAPTCHA_MIN_SCORE ?? '0.5') &&
+    (!allowedHosts?.length || allowedHosts.includes(hostname))
+
+  return {
+    ok,
+    detail: `status=${response.status} success=${result.success} score=${result.score ?? 'n/a'} action=${result.action ?? 'n/a'} hostname=${hostname || 'n/a'} errors=${(result['error-codes'] ?? []).join('|') || 'none'}`,
+  }
+}
+
+export async function POST(request: NextRequest) {
   const phone = process.env.CONTACT_PHONE
-  if (!secret || !phone) {
+  const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY
+  const hasAssessment = Boolean(process.env.RECAPTCHA_PROJECT_ID && process.env.RECAPTCHA_API_KEY)
+  const hasSecret = Boolean(process.env.RECAPTCHA_SECRET_KEY)
+  if (!phone || !siteKey || (!hasAssessment && !hasSecret)) {
     return NextResponse.json({ error: 'Verification is unavailable' }, { status: 503, headers: noStore })
   }
 
@@ -22,21 +105,22 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid request' }, { status: 400, headers: noStore })
   }
 
+  const action = body.action
+
   try {
-    const response = await fetch('https://www.google.com/recaptcha/api/siteverify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ secret, response: body.token }),
-      cache: 'no-store',
-      signal: AbortSignal.timeout(10000),
-    })
-    const verification = await response.json()
-    const allowedHosts = process.env.RECAPTCHA_ALLOWED_HOSTNAMES?.split(',').map((host) => host.trim().toLowerCase()).filter(Boolean)
-    if (!response.ok || verification.success !== true || (allowedHosts?.length && !allowedHosts.includes(String(verification.hostname).toLowerCase()))) {
+    const result = hasAssessment
+      ? await verifyWithAssessment(body.token, action, request)
+      : await verifyWithSiteVerify(body.token, action)
+
+    if (!result.ok) {
+      if (process.env.NODE_ENV !== 'production') {
+        console.warn('[recaptcha] verification failed:', result.detail)
+        return NextResponse.json({ error: 'Verification failed', reason: result.detail }, { status: 403, headers: noStore })
+      }
       return NextResponse.json({ error: 'Verification failed' }, { status: 403, headers: noStore })
     }
 
-    if (body.action === 'phone') {
+    if (action === 'phone') {
       return NextResponse.json({ phone }, { headers: noStore })
     }
 
