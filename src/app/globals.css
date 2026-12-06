@@ -1265,13 +1265,36 @@ footer h2 {
   gap: 12px 24px;
   margin-bottom: 30px;
 }
-.hero-contact a {
+.hero-contact a,
+.hero-contact button {
   color: var(--text-secondary);
+  font: inherit;
   font-size: 0.9rem;
   text-decoration: none;
 }
-.hero-contact a:hover { color: var(--primary); }
+.hero-contact button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.hero-contact a:hover, .hero-contact button:hover { color: var(--primary); }
 .hero-contact i { color: var(--secondary); margin-right: 7px; }
+.hero-contact button:disabled { opacity: 0.6; cursor: wait; }
+.verification-panel {
+  max-width: 370px;
+  margin: -12px 0 20px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg-secondary);
+}
+.verification-panel[hidden] { display: none; }
+.verification-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.verification-header p { color: var(--text-secondary); font-size: 0.9rem; margin: 0 0 12px; }
+.verification-header button { border: 0; padding: 0; background: transparent; color: var(--text-secondary); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.verification-message { color: var(--text-secondary); font-size: 0.85rem; margin: -12px 0 20px; }
+.verification-message:empty { display: none; }
 .hero-cta { justify-content: flex-start; }
 .hero-cta .btn { opacity: 1 !important; visibility: visible !important; transform: none !important; }
 .hero-cta .btn:hover { transform: translateY(-2px) !important; }
